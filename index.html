@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biorythme Miroir</title>
+<meta name="claude:search" content="Application de biorythme : courbes physique, émotionnelle, intellectuelle et quatre courbes complémentaires sur un mois. On ajoute des personnes avec leur date de naissance, on affiche ou masque chaque courbe et on lit les pourcentages et jours critiques du jour choisi. Design organique aux tons de papier chaud.">
+<meta name="theme-color" content="#F3EBDD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Biorythme">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --paper:#F3EBDD; --paper2:#EADFCB; --card:#FBF7EF; --ink:#3B3128; --soft:#8A7B6A;
+  --line:#D9CBB3; --accent:#7A5C3E; --radius:22px;
+  --serif:"Iowan Old Style","Palatino","Georgia",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:
+    radial-gradient(ellipse at 10% 0%, #F8F1E4 0%, transparent 55%),
+    radial-gradient(ellipse at 100% 100%, #E9DCC4 0%, transparent 50%),
+    var(--paper);
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 40px}
+header{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.logo{width:42px;height:42px;flex:none}
+h1{font-family:var(--serif);font-weight:500;font-size:1.45rem;margin:0;letter-spacing:.01em}
+h1 small{display:block;font-family:var(--sans);font-size:.74rem;color:var(--soft);font-weight:400;letter-spacing:.04em}
+.person-btn{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px 8px 10px;box-shadow:0 2px 8px rgba(90,60,30,.06)}
+.person-btn .dot{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#C9A27A,#8C6A4A);color:#fff;
+  display:grid;place-items:center;font-size:.8rem;font-weight:600}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:1fr 360px;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 6px 24px rgba(90,60,30,.07);padding:16px}
+.chart-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.chart-head h2{font-family:var(--serif);font-weight:500;font-size:1.25rem;margin:0 auto 0 4px;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media(max-width:480px){.chart-head h2{font-size:1.05rem}.chart-head .pill{padding:6px 10px;font-size:.8rem}.chart-head .round{width:32px;height:32px}}
+.pill{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.88rem}
+.pill:active{transform:scale(.97)}
+.round{width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.1rem}
+#chart{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.legend-note{font-size:.76rem;color:var(--soft);margin:6px 4px 0;display:flex;gap:14px;flex-wrap:wrap}
+.legend-note i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.side h3{font-family:var(--serif);font-weight:500;font-size:1.05rem;margin:2px 0 10px;color:var(--accent)}
+.date-line{font-family:var(--serif);font-size:1.15rem;margin:0 0 2px}
+.age{font-size:.8rem;color:var(--soft);margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid #EFE5D4}
+.row:first-of-type{border-top:none}
+.swatch{width:14px;height:14px;border-radius:50% 45% 55% 50%;flex:none}
+.row .name{flex:1;min-width:0}
+.row .name b{font-weight:500;display:block}
+.row .name span{font-size:.74rem;color:var(--soft)}
+.row .pct{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.95rem;min-width:66px;text-align:right}
+.row .pct.crit{color:#B23A2A;font-weight:600}
+.row.off .pct,.row.off .name b{opacity:.4}
+.toggle{position:relative;width:44px;height:26px;flex:none;border-radius:999px;border:none;background:#DCCFB8;transition:.2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.toggle[aria-pressed="true"]{background:var(--c,#7A5C3E)}
+.toggle[aria-pressed="true"]::after{left:21px}
+.sep{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);margin:14px 4px 2px}
+.avg b{white-space:nowrap}
+.avg{display:flex;gap:10px;justify-content:space-between;padding:10px 4px 2px;border-top:1px dashed var(--line);margin-top:6px;font-size:.9rem}
+.opt{display:flex;align-items:center;gap:10px;font-size:.85rem;padding:8px 4px}
+.opt span{flex:1}
+/* Fenêtre personnes */
+dialog{border:none;border-radius:26px;padding:0;background:var(--card);color:var(--ink);width:min(460px,94vw);
+  box-shadow:0 20px 60px rgba(60,40,20,.3)}
+dialog::backdrop{background:rgba(59,49,40,.35);backdrop-filter:blur(3px)}
+.dlg{padding:20px}
+.dlg h3{font-family:var(--serif);font-weight:500;margin:0 0 12px;font-size:1.3rem}
+.plist{max-height:46vh;overflow:auto;margin:0 -4px 12px}
+.pitem{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px}
+.pitem.sel{background:var(--paper)}
+.pitem .who{flex:1;cursor:pointer}
+.pitem .who b{font-weight:500;display:block}
+.pitem .who span{font-size:.78rem;color:var(--soft)}
+.icon-btn{background:none;border:none;color:var(--soft);font-size:.85rem;padding:6px 8px;border-radius:10px}
+.icon-btn:hover{background:var(--paper)}
+form.add{display:grid;gap:8px;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:12px}
+form.add input{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);min-width:0}
+form.add .full{grid-column:1/-1}
+.primary{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:11px 14px}
+.ghost{background:none;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.empty{text-align:center;color:var(--soft);padding:30px 10px}
+.foot{font-size:.72rem;color:var(--soft);text-align:center;margin-top:18px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="30" fill="#EADFCB"/>
+      <path d="M6 32 C14 12, 22 12, 32 32 S50 52, 58 32" fill="none" stroke="#C4553A" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M6 32 C16 50, 26 50, 32 32 S48 14, 58 32" fill="none" stroke="#3F8F5F" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M6 32 C18 18, 28 22, 32 32 S46 46, 58 32" fill="none" stroke="#35589A" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+    <h1>Biorythme Miroir<small>CYCLES DU VIVANT</small></h1>
+    <button class="person-btn" id="personBtn"><span class="dot" id="personDot">?</span><span id="personName">Ajouter une personne</span></button>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <div class="chart-head">
+        <button class="pill round" id="prevM" aria-label="Mois précédent">‹</button>
+        <h2 id="monthTitle"></h2>
+        <button class="pill" id="todayBtn">Aujourd'hui</button>
+        <button class="pill round" id="nextM" aria-label="Mois suivant">›</button>
+      </div>
+      <svg id="chart" viewBox="0 0 1000 460" role="img" aria-label="Courbes du mois"></svg>
+      <div class="legend-note">
+        <span><i style="background:#B23A2A"></i>Jour critique : passage par la ligne médiane</span>
+        <span id="crossNote"><i style="background:none;border:2px solid #7A5C3E;width:8px;height:8px"></i>Croisement entre courbes principales</span>
+      </div>
+    </section>
+
+    <aside class="card side">
+      <h3>Le jour choisi</h3>
+      <p class="date-line" id="dayTitle">—</p>
+      <div class="age" id="dayAge"></div>
+      <div id="rows"></div>
+      <div class="avg"><span>Moyenne des 3 courbes principales</span><b id="avg">—</b></div>
+      <div class="sep">Options</div>
+      <div class="opt"><span>Signaler les croisements entre courbes principales</span><button class="toggle" id="optCross" aria-pressed="true" aria-label="Croisements"></button></div>
+    </aside>
+  </div>
+  <p class="foot">Prototype — étape 1. Données enregistrées uniquement sur cet appareil.<br>Le biorythme est une tradition sans validation scientifique : un miroir de réflexion, pas un verdict.</p>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <h3>Personnes</h3>
+    <div class="plist" id="plist"></div>
+    <form class="add" id="addForm" autocomplete="off">
+      <input class="full" id="fName" placeholder="Nom ou prénom" required maxlength="60">
+      <input class="full" id="fBirth" type="date" required min="1900-01-01" max="2100-12-31" aria-label="Date de naissance">
+      <input type="hidden" id="fId">
+      <button type="button" class="ghost" id="closeDlg">Fermer</button>
+      <button type="submit" class="primary" id="saveBtn">Ajouter</button>
+    </form>
+  </div>
+</dialog>
+
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
